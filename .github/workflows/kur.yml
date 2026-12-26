@@ -1,0 +1,19 @@
+name: Dosyalari ac
+on:
+  push:
+    paths: [.github/workflows/kur.yml]
+permissions:
+  contents: write
+jobs:
+  ac:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o dosyalar.zip
+          rm dosyalar.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Proje dosyalari"
+          git push
