@@ -1,0 +1,26 @@
+{
+  "model": "K-means",
+  "surum": "1.0",
+  "olusturma": "2026-12-26",
+  "olcum_sirasi": [
+    "nabiz",
+    "sistolik",
+    "solunum",
+    "spo2",
+    "ates",
+    "bilinc",
+    "agri",
+    "yas"
+  ],
+  "veri_tipi": "float64 (boşsa medyanla doldurulur)",
+  "oncelikler": [
+    "Düşük",
+    "Orta",
+    "Yüksek"
+  ],
+  "ayarlar": {
+    "model__kume_sayisi": 12
+  },
+  "test_f1": 0.953,
+  "test_yuksek_recall": 0.923
+}

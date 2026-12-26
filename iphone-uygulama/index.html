@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Vizite öncelik</title>
+<meta name="claude:search" content="Telefon için hasta öncelik listesi. Vital bulgular girilir, sayfanın içindeki K-means modeli hastayı Yüksek, Orta veya Düşük öncelikli olarak sınıflandırır ve listeyi sıralar. Detayda olasılıklar, NEWS2 puanı ve en yakın küme görünür. Ders projesi, triyaj ve erken uyarı örneği.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0c1a1e);--ink:light-dark(#12262c,#eaf2f1);--soft:light-dark(#52656a,#a5b9bb);
+--line:light-dark(#d5dedc,#28414a);--panel:light-dark(#eff4f1,#142930);--ana:light-dark(#0f4c5c,#7cc7d4);--anatxt:light-dark(#fff,#0c1a1e);
+--y:#b23434;--o:#955709;--d:#2a7049;--uyari:light-dark(#fdeccf,#40300f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 'Atkinson Hyperlegible',system-ui,sans-serif;overflow-x:clip}
+header{background:#0f4c5c;color:#fff}
+.ic{max-width:640px;margin:auto;padding:0 16px}
+header .ic{display:flex;align-items:center;gap:8px;min-height:64px}
+h1{font-size:24px;line-height:1.1;margin:0;overflow-wrap:anywhere}
+h2{font-size:19px;margin:26px 0 8px}
+p{margin:0 0 10px}
+button{font:inherit;font-weight:700;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 16px;cursor:pointer}
+.ana{background:var(--ana);color:var(--anatxt);border-color:var(--ana)}
+.geri{background:none;border:0;color:#fff;font-size:30px;line-height:1;padding:0 14px 4px 0}
+:focus-visible{outline:3px solid #e8962e;outline-offset:2px}
+.say{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.say div{color:#fff;padding:12px 6px 10px;text-align:center}
+.say b{display:block;font-size:34px;line-height:1}
+.y{background:var(--y)}.o{background:var(--o)}.d{background:var(--d)}
+ul{list-style:none;margin:0;padding:0}
+.hasta{display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 0;font-weight:400}
+.oda{font-size:24px;font-weight:700;overflow-wrap:anywhere;line-height:1.1}
+.hasta small,.soft{color:var(--soft);font-size:15px}
+.hasta small{display:block}
+.et{color:#fff;font-weight:700;font-size:15px;border-radius:8px;padding:5px 10px}
+.uy{color:var(--ink);background:var(--uyari);border-radius:6px;padding:1px 7px;font-size:15px;font-weight:700;display:inline-block;margin-top:4px}
+.kutu{background:var(--uyari);border-radius:12px;padding:14px 16px;margin:18px 0}
+.kutu p:last-child{margin:0}
+.bos{padding:40px 0;text-align:center}
+.sira{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.sira button{flex:1 1 130px}
+.alt{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 max(10px,env(safe-area-inset-bottom))}
+.alt button{width:100%}
+.buyuk{color:#fff}
+.buyuk .ic{display:flex;justify-content:space-between;align-items:end;gap:12px;padding-block:16px}
+.buyuk strong{font-size:40px;line-height:1}
+.buyuk span{text-align:right}
+.bar{display:grid;grid-template-columns:70px minmax(0,1fr) 48px;gap:10px;align-items:center;margin:9px 0}
+.bar i{display:block;height:16px;border-radius:4px;min-width:2px}
+.bar span:last-child{text-align:right}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{padding:9px 4px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;padding-block:18px}
+.tam{grid-column:1/-1}
+label{font-weight:700;display:block}
+label small{font-weight:400;color:var(--soft);display:block;font-size:14px}
+input,select{font:inherit;width:100%;min-height:48px;margin-top:5px;border:1px solid var(--soft);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink)}
+input[type=range]{padding:0;accent-color:var(--ana);border:0}
+[aria-invalid=true]{border:2px solid #c93b3b}
+.h{color:light-dark(#a82626,#ff9d94);font-size:15px;min-height:0}
+#toast{position:fixed;left:16px;right:16px;bottom:84px;max-width:608px;margin:auto;background:#12262c;color:#fff;border:1px solid #fff5;border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#toast[hidden]{display:none}
+#toast button{background:none;border:0;color:#ffc677}
+.not{font-size:14px;color:var(--soft);padding:16px 0 20px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status" hidden></div>
+<script id="model">
+/* Python'da eğitilen K-means modeli (egit.py): ölçekleme değerleri, 12 küme merkezi ve kümelerin öncelikleri */
+const MODEL={"ort": [91.55875, 115.99, 19.025, 95.47375, 37.316875, 0.1775, 3.22875, 60.7475], "olcek": [19.09094152831389, 18.42932174552281, 4.3525136415639185, 2.7707058554635497, 0.784953969589937, 0.5108754740638857, 2.3433786372458036, 15.700119227254294], "merkez": [[1.377706546179, -1.586917541368, 1.495660727807, -1.480365362009, 2.046464985447, 0.289858102153, 1.510081129964, 0.87224563501], [-0.553076441219, 1.092944801935, -0.681709238541, 0.50909320377, -0.579513635893, -0.250380434439, -0.376227105586, 0.348764262017], [-0.555695484388, -0.248155271067, -0.553320111472, 0.481676295844, -0.784812473766, -0.298507185688, -0.634589438385, -0.49028290095], [0.448233106591, -0.522411041077, 0.540334112166, -0.416828591896, 0.909046657833, -0.3474427899, -0.116169131417, 0.21270262177], [-0.325896516895, 1.067479401573, -0.565926370378, 0.514354997909, -0.598358638799, -0.325449259917, -0.903136358675, -1.106788632088], [0.407738252789, -0.368434611635, 0.624433917197, -0.542216138032, 0.586362863269, 2.001466212238, 0.536389751846, 0.392785916146], [1.590348488312, -1.180184507077, 1.556571801476, -1.35479917242, 1.084299249349, 4.115484314162, 1.165518007457, 1.004610205292], [0.699699207965, -0.911048178107, 0.626075005022, -0.24918439657, 0.37130627352, -0.3474427899, 1.161250664638, -0.394742225221], [0.473588481039, 0.262082352606, 0.467545921181, -0.409191758037, 0.59509858934, -0.3474427899, 1.139913950543, 0.877222637653], [-0.701375508972, 0.042119497231, -0.423475253605, 0.574288700404, -0.433466975846, -0.322021696803, -0.784823920965, 1.133619069246], [-0.770658489107, 0.312197585079, -0.538886954452, 0.694294521969, -0.194625980396, -0.322347608253, -0.10855737165, -1.24799395231], [2.026284255549, -1.115925906538, 1.532900352857, -2.511489435491, 0.476504489944, 0.660927236271, 1.195518720609, 0.423336873927]], "etiket": ["Yüksek", "Düşük", "Düşük", "Orta", "Düşük", "Orta", "Yüksek", "Orta", "Orta", "Düşük", "Düşük", "Yüksek"]};
+</script>
+<script>
+{
+const ALAN=[
+ ['nabiz','Nabız','atım/dk',20,250],['sistolik','Büyük tansiyon','mmHg, ör. 120',40,260],
+ ['solunum','Solunum','dakikada',4,60],['spo2','Oksijen (SpO₂)','%',50,100],
+ ['ates','Ateş','°C',32,43],['yas','Yaş','yıl',0,120],
+ ['bilinc','Bilinç','',0,3],['agri','Ağrı','0–10',0,10]];
+const SIRA=['nabiz','sistolik','solunum','spo2','ates','bilinc','agri','yas'];
+const BILINC=['Uyanık','Sese yanıt veriyor','Ağrıya yanıt veriyor','Yanıtsız'];
+const SINIF=['Yüksek','Orta','Düşük'],RENK={'Yüksek':'y','Orta':'o','Düşük':'d'};
+const ANAHTAR='vizite-oncelik-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const tr=(n,b=1)=>Number(n).toLocaleString('tr-TR',{maximumFractionDigits:b});
+const yuz=p=>'%'+Math.round(p*100);
+
+/* ---- K-means: ölçekle, 12 merkeze uzaklığı ölç, en yakının önceliğini al ---- */
+function tahmin(h){
+  const z=SIRA.map((k,i)=>(h[k]-MODEL.ort[i])/MODEL.olcek[i]);
+  const u=MODEL.merkez.map(m=>Math.sqrt(m.reduce((t,v,i)=>t+(z[i]-v)**2,0)));
+  const en=Math.min(...u),kume=u.indexOf(en),e=u.map(d=>Math.exp(en-d)),top=e.reduce((a,b)=>a+b);
+  const p={'Yüksek':0,'Orta':0,'Düşük':0};
+  e.forEach((v,i)=>p[MODEL.etiket[i]]+=v/top);
+  return {oncelik:MODEL.etiket[kume],p,kume};
+}
+const merkez=k=>Object.fromEntries(SIRA.map((o,i)=>[o,MODEL.merkez[k][i]*MODEL.olcek[i]+MODEL.ort[i]]));
+
+/* ---- NEWS2 puanı (oksijen desteği hariç) ---- */
+function news2(h){
+  const r=h.solunum,s=h.spo2,t=h.sistolik,n=h.nabiz,a=h.ates;
+  const p={
+    solunum:r<=8?3:r<=11?1:r<=20?0:r<=24?2:3,
+    spo2:s<=91?3:s<=93?2:s<=95?1:0,
+    sistolik:t<=90?3:t<=100?2:t<=110?1:t<=219?0:3,
+    nabiz:n<=40?3:n<=50?1:n<=90?0:n<=110?1:n<=130?2:3,
+    bilinc:h.bilinc===0?0:3,
+    ates:a<=35?3:a<=36?1:a<=38?0:a<=39?1:2};
+  return {toplam:Object.values(p).reduce((x,y)=>x+y),uc:Object.keys(p).filter(k=>p[k]===3)};
+}
+const adi=k=>ALAN.find(a=>a[0]===k)[1];
+function degerlendir(x){
+  const t=tahmin(x.h),n=news2(x.h);
+  return {...x,...t,n,uyari:t.oncelik!=='Yüksek'&&(n.toplam>=7||n.uc.length>0)};
+}
+window.vizite={tahmin,news2,degerlendir};
+
+/* ---- kayıt: yalnızca bu telefonun tarayıcısında ---- */
+let kayit=[],saklanir=true;
+try{kayit=JSON.parse(localStorage.getItem(ANAHTAR))||[]}catch{saklanir=false}
+const sakla=()=>{try{localStorage.setItem(ANAHTAR,JSON.stringify(kayit));saklanir=true}catch{saklanir=false}};
+const yeniId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const saat=()=>new Date().toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const ORNEK=[['A.Y.','101',132,84,29,88,39.2,1,8,78],['M.K.','102',74,128,15,98,36.7,0,1,45],['Z.D.','103',104,104,22,94,38.2,0,5,67],
+ ['H.Ç.','104',81,119,17,97,37,0,3,59],['E.S.','105',118,92,26,90,38.6,0,7,81],['F.T.','106',98,108,21,95,37.9,0,4,70],
+ ['O.B.','107',69,135,14,99,36.5,0,0,33],['B.K.','108',38,118,17,97,36.7,0,1,64]];
+
+let ekran={ad:'liste'},form={},zaman;
+const app=document.getElementById('app'),toast=document.getElementById('toast');
+const git=(ad,id)=>{ekran={ad,id};ciz();scrollTo(0,0)};
+function bildir(m,geriAl){
+  clearTimeout(zaman);toast.hidden=false;toast.innerHTML=`<span>${esc(m)}</span>${geriAl?'<button>Geri al</button>':'<span style="min-height:44px"></span>'}`;
+  if(geriAl)toast.querySelector('button').onclick=()=>{kayit=geriAl;sakla();toast.hidden=true;git('liste')};
+  zaman=setTimeout(()=>toast.hidden=true,7000);
+}
+const NOT='<p class="not">Ders projesidir, klinik karar yerine geçmez. Model gerçek olmayan (sentetik) verilerle eğitildi. Gerçek hasta bilgisi girme.</p>';
+
+function liste(){
+  const sira=x=>x.oncelik==='Yüksek'?0:x.uyari?1:x.oncelik==='Orta'?2:3;
+  const L=kayit.map(degerlendir).sort((a,b)=>sira(a)-sira(b)||b.p['Yüksek']-a.p['Yüksek']);
+  const say=s=>L.filter(x=>x.oncelik===s).length;
+  return `<header><div class="ic"><h1>Vizite öncelik</h1></div></header>
+  <div class="say">${SINIF.map(s=>`<div class="${RENK[s]}"><b>${say(s)}</b>${s}</div>`).join('')}</div>
+  <main class="ic">${saklanir?'':'<div class="kutu">Bu tarayıcı kayıt tutmaya izin vermiyor. Sayfayı kapatınca liste silinir.</div>'}
+  ${L.length?`<ul>${L.map(x=>`<li><button class="hasta" data-git="detay" data-id="${esc(x.id)}"><span class="oda">${esc(x.oda)}</span>
+   <span><b>${esc(x.ad)}</b><small>Nabız ${tr(x.h.nabiz)} · TA ${tr(x.h.sistolik)} · O₂ %${tr(x.h.spo2)}</small>${x.uyari?'<span class="uy">Uyarı: hastayı kontrol et</span>':''}</span>
+   <span class="et ${RENK[x.oncelik]}">${x.oncelik}</span></button></li>`).join('')}</ul>
+   <div class="sira"><button data-is="temizle">Listeyi temizle</button></div>`
+  :`<div class="bos"><h2>Listede hasta yok</h2><p class="soft">Vital bulguları gir, uygulama önceliği hesaplasın.</p><button data-is="ornek">Örnek hastaları yükle</button></div>`}
+  ${NOT}</main><div class="alt"><div class="ic"><button class="ana" data-git="form">Hasta ekle</button></div></div>`;
+}
+
+function detay(){
+  const k=kayit.find(x=>x.id===ekran.id);if(!k){ekran={ad:'liste'};return liste()}
+  const x=degerlendir(k),m=merkez(x.kume),g=(o,v)=>o==='bilinc'?tr(Math.abs(v)):tr(v);
+  const neden=x.n.toplam>=7?`NEWS2 puanı ${x.n.toplam} (7 ve üzeri acil sayılır).`:`${x.n.uc.map(adi).join(', ')} tek başına NEWS2’de en yüksek puanı (3) alıyor.`;
+  return `<header><div class="ic"><button class="geri" data-git="liste" aria-label="Listeye dön">‹</button><h1>Oda ${esc(x.oda)}, ${esc(x.ad)}</h1></div></header>
+  <div class="buyuk ${RENK[x.oncelik]}"><div class="ic"><div>Model önceliği<br><strong>${x.oncelik}</strong></div><span>NEWS2<br><strong>${x.n.toplam}</strong></span></div></div>
+  <main class="ic">${x.uyari?`<div class="kutu" role="alert"><p><b>Model “${x.oncelik}” dedi, ama hastayı kontrol et</b></p><p>${neden} Model bu tür hastaları tanımayabilir.</p></div>`:''}
+  <h2>Olasılıklar</h2>${SINIF.map(s=>`<div class="bar"><span>${s}</span><span><i class="${RENK[s]}" style="width:${x.p[s]*100}%"></i></span><span>${yuz(x.p[s])}</span></div>`).join('')}
+  ${SINIF.some(s=>x.p[s]>x.p[x.oncelik])?'<p class="soft">Bu hasta iki grubun sınırında. Öncelik en yakın kümeye göre verildi, olasılıklar ise 12 kümenin hepsini sayar.</p>':''}
+  <h2>Neden bu öncelik?</h2><p class="soft">Hasta en çok ${x.kume+1}. kümeye benziyor. Bu kümedeki eğitim hastalarının çoğu “${x.oncelik}” öncelikli.</p>
+  <table><thead><tr><th>Ölçüm</th><th>Hasta</th><th>Küme ortalaması</th></tr></thead><tbody>${ALAN.map(([o,a])=>`<tr><td>${a}</td><td><b>${g(o,x.h[o])}</b></td><td>${g(o,m[o])}</td></tr>`).join('')}</tbody></table>
+  <p class="soft" style="margin-top:10px">Bilinç: ${BILINC[x.h.bilinc]} (0 uyanık, 3 yanıtsız). Kayıt: ${esc(x.zaman)}</p>
+  <div class="sira"><button class="ana" data-git="form" data-id="${esc(x.id)}">Düzenle</button><button data-is="sil">Sil</button></div>${NOT}</main>`;
+}
+
+function formEkrani(){
+  const v=k=>esc(form[k]??''),h=k=>`<div class="h" id="h-${k}" role="alert"></div>`;
+  const giris=([k,a,b])=>k==='bilinc'?`<div class="tam"><label for="f-bilinc">Bilinç</label><select id="f-bilinc" name="bilinc">${BILINC.map((t,i)=>`<option value="${i}"${String(form.bilinc??0)===String(i)?' selected':''}>${t}</option>`).join('')}</select></div>`
+   :k==='agri'?`<div class="tam"><label for="f-agri">Ağrı: <output id="agri-o">${v('agri')||0}</output> / 10</label><input id="f-agri" name="agri" type="range" min="0" max="10" step="1" value="${v('agri')||0}"></div>`
+   :`<div><label for="f-${k}">${a}<small>${b}</small></label><input id="f-${k}" name="${k}" inputmode="decimal" autocomplete="off" value="${v(k)}" aria-describedby="h-${k}">${h(k)}</div>`;
+  return `<header><div class="ic"><button class="geri" data-git="${ekran.id?'detay':'liste'}" data-id="${esc(ekran.id||'')}" aria-label="Vazgeç">‹</button><h1>${ekran.id?'Hastayı düzenle':'Yeni hasta'}</h1></div></header>
+  <main class="ic"><form novalidate>
+  <div><label for="f-oda">Oda<small>ör. 101</small></label><input id="f-oda" name="oda" maxlength="8" autocomplete="off" value="${v('oda')}" aria-describedby="h-oda">${h('oda')}</div>
+  <div><label for="f-ad">Baş harfler<small>ör. A.Y.</small></label><input id="f-ad" name="ad" maxlength="20" autocomplete="off" value="${v('ad')}" aria-describedby="h-ad">${h('ad')}</div>
+  ${ALAN.map(giris).join('')}<button class="ana tam">Önceliği hesapla</button></form></main>`;
+}
+
+function ciz(){app.innerHTML={liste,detay,form:formEkrani}[ekran.ad]()}
+
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.git){
+    if(b.dataset.git==='form'){const x=kayit.find(k=>k.id===b.dataset.id);
+      form=x?{ad:x.ad,oda:x.oda,...Object.fromEntries(SIRA.map(k=>[k,String(x.h[k]).replace('.',',')]))}:{}}
+    git(b.dataset.git,b.dataset.id||undefined);
+  }else if(b.dataset.is){
+    const once=kayit;
+    if(b.dataset.is==='ornek'){kayit=ORNEK.map(([ad,oda,...d])=>({id:yeniId(),ad,oda,zaman:saat(),h:Object.fromEntries(SIRA.map((k,i)=>[k,d[i]]))}));sakla();git('liste')}
+    if(b.dataset.is==='temizle'){kayit=[];sakla();git('liste');bildir('Liste temizlendi',once)}
+    if(b.dataset.is==='sil'){kayit=kayit.filter(x=>x.id!==ekran.id);sakla();git('liste');bildir('Hasta silindi',once)}
+  }
+});
+app.addEventListener('input',e=>{
+  if(!e.target.name)return;form[e.target.name]=e.target.value;
+  if(e.target.name==='agri')document.getElementById('agri-o').textContent=e.target.value;
+  const h=document.getElementById('h-'+e.target.name);if(h){h.textContent='';e.target.removeAttribute('aria-invalid')}
+});
+app.addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=e.target.elements,h={},hata={};
+  for(const k of ['oda','ad'])if(!f[k].value.trim())hata[k]='Bu alan boş bırakılamaz.';
+  for(const [k,,,lo,hi] of ALAN){
+    const s=f[k].value.trim().replace(',','.');
+    if(!s)hata[k]='Bu alan boş bırakılamaz.';
+    else if(!/^\d+(\.\d+)?$/.test(s))hata[k]='Lütfen sayı girin.';
+    else if(+s<lo||+s>hi)hata[k]=`${lo} ile ${hi} arasında olmalı.`;
+    else h[k]=+s;
+  }
+  for(const el of e.target.querySelectorAll('input:not([type=range])')){
+    document.getElementById('h-'+el.name).textContent=hata[el.name]||'';
+    hata[el.name]?el.setAttribute('aria-invalid','true'):el.removeAttribute('aria-invalid');
+  }
+  const ilk=e.target.querySelector('[aria-invalid=true]');if(ilk){ilk.focus();return}
+  const x={id:ekran.id||yeniId(),ad:f.ad.value.trim(),oda:f.oda.value.trim(),zaman:saat(),h};
+  kayit=ekran.id?kayit.map(k=>k.id===x.id?x:k):[...kayit,x];sakla();form={};
+  git('detay',x.id);
+});
+
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({ekran,form}));
+const basla=d=>{if(d?.ekran){ekran=d.ekran;form=d.form||{}}ciz()};
+hot?.ready?hot.ready(basla):basla(hot?.data);
+}
+</script>
+</body>
+</html>
