@@ -1,0 +1,25 @@
+name: iPhone uygulamasi
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  derle:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Derle ve paketle
+        working-directory: iphone-uygulama
+        run: |
+          mkdir -p Payload/Vizite.app
+          xcrun -sdk iphoneos swiftc -O -parse-as-library -target arm64-apple-ios17.5 Uygulama.swift -o Payload/Vizite.app/Vizite
+          cp index.html Info.plist Simge60x60@2x.png Simge60x60@3x.png Payload/Vizite.app/
+          plutil -convert binary1 Payload/Vizite.app/Info.plist
+          file Payload/Vizite.app/Vizite
+          zip -r Vizite.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Vizite
+          path: iphone-uygulama/Vizite.ipa
+          if-no-files-found: error
